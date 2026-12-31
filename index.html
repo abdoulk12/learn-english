@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#4a6cf7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<title>Apprends l'anglais !</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #f0f4ff;
+  --primary: #4a6cf7;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --text: #1e293b;
+  --text-light: #64748b;
+  --card: #ffffff;
+  --shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* HEADER */
+.header {
+  background: linear-gradient(135deg, #4a6cf7, #7c3aed);
+  color: white;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 12px rgba(74,108,247,0.3);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header h1 {
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.score-display {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.score-display .stars {
+  background: rgba(255,255,255,0.2);
+  padding: 6px 14px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.score-display .streak {
+  background: rgba(255,255,255,0.2);
+  padding: 6px 14px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* NAVIGATION CATEGORIES */
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px 24px;
+  justify-content: center;
+}
+
+.cat-btn {
+  background: var(--card);
+  border: 3px solid transparent;
+  border-radius: 16px;
+  padding: 14px 20px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+  box-shadow: var(--shadow);
+  min-width: 100px;
+}
+
+.cat-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 24px rgba(0,0,0,0.12); }
+.cat-btn.active { border-color: var(--primary); background: #eef2ff; }
+.cat-btn .emoji { font-size: 2rem; }
+.cat-btn .label { font-weight: 600; font-size: 0.85rem; color: var(--text-light); }
+
+/* MODE TABS */
+.mode-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 24px 16px;
+}
+
+.mode-tab {
+  padding: 10px 28px;
+  border: none;
+  border-radius: 25px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--card);
+  color: var(--text-light);
+  box-shadow: var(--shadow);
+}
+
+.mode-tab:hover { background: #eef2ff; }
+.mode-tab.active { background: var(--primary); color: white; }
+
+/* FLASHCARD */
+.flashcard-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  gap: 20px;
+}
+
+.flashcard {
+  width: 320px;
+  height: 360px;
+  perspective: 800px;
+  cursor: pointer;
+}
+
+.flashcard-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+}
+
+.flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+
+.flashcard-front, .flashcard-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+  padding: 24px;
+}
+
+.flashcard-front {
+  background: linear-gradient(145deg, #ffffff, #f8faff);
+  border: 3px solid #e2e8f0;
+}
+
+.flashcard-back {
+  background: linear-gradient(145deg, #4a6cf7, #7c3aed);
+  color: white;
+  transform: rotateY(180deg);
+}
+
+.flashcard-emoji { font-size: 5rem; }
+.flashcard-word { font-size: 2.2rem; font-weight: 700; }
+.flashcard-translation { font-size: 1.3rem; opacity: 0.9; }
+.flashcard-hint { font-size: 0.9rem; color: var(--text-light); margin-top: 8px; }
+
+.flashcard-nav {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.nav-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: none;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-btn:hover { background: var(--primary); color: white; transform: scale(1.1); }
+
+.speak-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  background: var(--success);
+  color: white;
+  font-size: 1.6rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(34,197,94,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.speak-btn:hover { transform: scale(1.15); }
+
+.card-counter { font-size: 1rem; color: var(--text-light); font-weight: 600; }
+
+/* QUIZ */
+.quiz-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  gap: 20px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.quiz-question {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 32px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  width: 100%;
+}
+
+.quiz-question .emoji { font-size: 4rem; margin-bottom: 12px; }
+.quiz-question .question-text { font-size: 1.3rem; font-weight: 600; color: var(--text); }
+.quiz-question .question-word { font-size: 2rem; font-weight: 700; color: var(--primary); margin-top: 8px; }
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+.quiz-option {
+  background: var(--card);
+  border: 3px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px;
+  font-size: 1.3rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.quiz-option:hover { border-color: var(--primary); transform: translateY(-2px); }
+.quiz-option.correct { border-color: var(--success); background: #f0fdf4; animation: pop 0.4s; }
+.quiz-option.wrong { border-color: var(--danger); background: #fef2f2; animation: shake 0.4s; }
+.quiz-option .opt-emoji { font-size: 2.2rem; }
+
+.quiz-progress {
+  width: 100%;
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.quiz-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--success), #16a34a);
+  border-radius: 6px;
+  transition: width 0.4s;
+}
+
+.quiz-result {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 40px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  width: 100%;
+}
+
+.quiz-result .result-emoji { font-size: 5rem; margin-bottom: 16px; }
+.quiz-result .result-text { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+.quiz-result .result-score { font-size: 1.1rem; color: var(--text-light); margin-bottom: 20px; }
+
+.retry-btn {
+  padding: 14px 32px;
+  border: none;
+  border-radius: 25px;
+  background: var(--primary);
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(74,108,247,0.3);
+}
+
+.retry-btn:hover { transform: translateY(-2px); }
+
+/* CONFETTI */
+.confetti {
+  position: fixed;
+  top: -10px;
+  font-size: 1.5rem;
+  animation: fall linear forwards;
+  pointer-events: none;
+  z-index: 999;
+}
+
+@keyframes fall {
+  to { top: 110vh; transform: rotate(720deg); }
+}
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+@keyframes starBurst {
+  0% { transform: scale(0) rotate(0deg); opacity: 1; }
+  50% { transform: scale(1.5) rotate(180deg); opacity: 1; }
+  100% { transform: scale(0) rotate(360deg); opacity: 0; }
+}
+
+.star-burst {
+  position: fixed;
+  font-size: 2rem;
+  pointer-events: none;
+  z-index: 999;
+  animation: starBurst 0.8s ease-out forwards;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .header h1 { font-size: 1.2rem; }
+  .categories { gap: 8px; padding: 12px; }
+  .cat-btn { padding: 10px 14px; min-width: 80px; }
+  .cat-btn .emoji { font-size: 1.5rem; }
+  .flashcard { width: 280px; height: 320px; }
+  .quiz-options { grid-template-columns: 1fr; }
+}
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎓 Apprends l'anglais !</h1>
+  <div class="score-display">
+    <div class="streak" id="streak">🔥 <span id="streak-count">0</span></div>
+    <div class="stars">⭐ <span id="star-count">0</span></div>
+  </div>
+</div>
+
+<div class="categories" id="categories"></div>
+<div class="mode-tabs">
+  <button class="mode-tab active" onclick="setMode('flashcard')">📖 Flashcards</button>
+  <button class="mode-tab" onclick="setMode('quiz')">🧩 Quiz</button>
+</div>
+
+<div id="flashcard-view" class="flashcard-area"></div>
+<div id="quiz-view" class="quiz-area hidden"></div>
+
+<script>
+const DATA = {
+  animals: {
+    name: "Animaux", emoji: "🐾",
+    words: [
+      { en: "Cat", fr: "Chat", icon: "🐱" },
+      { en: "Dog", fr: "Chien", icon: "🐶" },
+      { en: "Bird", fr: "Oiseau", icon: "🐦" },
+      { en: "Fish", fr: "Poisson", icon: "🐟" },
+      { en: "Horse", fr: "Cheval", icon: "🐴" },
+      { en: "Rabbit", fr: "Lapin", icon: "🐰" },
+      { en: "Bear", fr: "Ours", icon: "🐻" },
+      { en: "Lion", fr: "Lion", icon: "🦁" },
+      { en: "Elephant", fr: "Éléphant", icon: "🐘" },
+      { en: "Monkey", fr: "Singe", icon: "🐵" },
+      { en: "Duck", fr: "Canard", icon: "🦆" },
+      { en: "Frog", fr: "Grenouille", icon: "🐸" },
+      { en: "Tiger", fr: "Tigre", icon: "🐯" },
+      { en: "Cow", fr: "Vache", icon: "🐮" },
+      { en: "Pig", fr: "Cochon", icon: "🐷" },
+      { en: "Sheep", fr: "Mouton", icon: "🐑" },
+      { en: "Chicken", fr: "Poule", icon: "🐔" },
+      { en: "Mouse", fr: "Souris", icon: "🐭" },
+      { en: "Snake", fr: "Serpent", icon: "🐍" },
+      { en: "Turtle", fr: "Tortue", icon: "🐢" },
+      { en: "Whale", fr: "Baleine", icon: "🐋" },
+      { en: "Dolphin", fr: "Dauphin", icon: "🐬" },
+      { en: "Shark", fr: "Requin", icon: "🦈" },
+      { en: "Butterfly", fr: "Papillon", icon: "🦋" },
+      { en: "Bee", fr: "Abeille", icon: "🐝" },
+      { en: "Ant", fr: "Fourmi", icon: "🐜" },
+      { en: "Penguin", fr: "Pingouin", icon: "🐧" },
+      { en: "Owl", fr: "Hibou", icon: "🦉" },
+      { en: "Fox", fr: "Renard", icon: "🦊" },
+      { en: "Wolf", fr: "Loup", icon: "🐺" },
+      { en: "Giraffe", fr: "Girafe", icon: "🦒" },
+      { en: "Zebra", fr: "Zèbre", icon: "🦓" },
+      { en: "Crocodile", fr: "Crocodile", icon: "🐊" },
+      { en: "Octopus", fr: "Pieuvre", icon: "🐙" },
+      { en: "Snail", fr: "Escargot", icon: "🐌" },
+      { en: "Squirrel", fr: "Écureuil", icon: "🐿️" },
+      { en: "Deer", fr: "Cerf", icon: "🦌" },
+      { en: "Parrot", fr: "Perroquet", icon: "🦜" },
+    ]
+  },
+  colors: {
+    name: "Couleurs", emoji: "🎨",
+    words: [
+      { en: "Red", fr: "Rouge", icon: "🔴" },
+      { en: "Blue", fr: "Bleu", icon: "🔵" },
+      { en: "Green", fr: "Vert", icon: "🟢" },
+      { en: "Yellow", fr: "Jaune", icon: "🟡" },
+      { en: "Orange", fr: "Orange", icon: "🟠" },
+      { en: "Purple", fr: "Violet", icon: "🟣" },
+      { en: "White", fr: "Blanc", icon: "⚪" },
+      { en: "Black", fr: "Noir", icon: "⚫" },
+      { en: "Pink", fr: "Rose", icon: "🩷" },
+      { en: "Brown", fr: "Marron", icon: "🟤" },
+      { en: "Gray", fr: "Gris", icon: "🩶" },
+      { en: "Gold", fr: "Or", icon: "🌟" },
+      { en: "Silver", fr: "Argent", icon: "🪩" },
+      { en: "Beige", fr: "Beige", icon: "🏖️" },
+      { en: "Turquoise", fr: "Turquoise", icon: "💎" },
+      { en: "Dark blue", fr: "Bleu foncé", icon: "🫐" },
+      { en: "Light green", fr: "Vert clair", icon: "🍀" },
+      { en: "Dark red", fr: "Rouge foncé", icon: "🍷" },
+      { en: "Light blue", fr: "Bleu clair", icon: "🧊" },
+      { en: "Dark green", fr: "Vert foncé", icon: "🌲" },
+    ]
+  },
+  numbers: {
+    name: "Chiffres", emoji: "🔢",
+    words: [
+      { en: "One", fr: "Un", icon: "1️⃣" },
+      { en: "Two", fr: "Deux", icon: "2️⃣" },
+      { en: "Three", fr: "Trois", icon: "3️⃣" },
+      { en: "Four", fr: "Quatre", icon: "4️⃣" },
+      { en: "Five", fr: "Cinq", icon: "5️⃣" },
+      { en: "Six", fr: "Six", icon: "6️⃣" },
+      { en: "Seven", fr: "Sept", icon: "7️⃣" },
+      { en: "Eight", fr: "Huit", icon: "8️⃣" },
+      { en: "Nine", fr: "Neuf", icon: "9️⃣" },
+      { en: "Ten", fr: "Dix", icon: "🔟" },
+      { en: "Eleven", fr: "Onze", icon: "1️⃣1️⃣" },
+      { en: "Twelve", fr: "Douze", icon: "1️⃣2️⃣" },
+      { en: "Thirteen", fr: "Treize", icon: "1️⃣3️⃣" },
+      { en: "Fourteen", fr: "Quatorze", icon: "1️⃣4️⃣" },
+      { en: "Fifteen", fr: "Quinze", icon: "1️⃣5️⃣" },
+      { en: "Sixteen", fr: "Seize", icon: "1️⃣6️⃣" },
+      { en: "Seventeen", fr: "Dix-sept", icon: "1️⃣7️⃣" },
+      { en: "Eighteen", fr: "Dix-huit", icon: "1️⃣8️⃣" },
+      { en: "Nineteen", fr: "Dix-neuf", icon: "1️⃣9️⃣" },
+      { en: "Twenty", fr: "Vingt", icon: "2️⃣0️⃣" },
+      { en: "Twenty-one", fr: "Vingt-et-un", icon: "2️⃣1️⃣" },
+      { en: "Twenty-two", fr: "Vingt-deux", icon: "2️⃣2️⃣" },
+      { en: "Twenty-three", fr: "Vingt-trois", icon: "2️⃣3️⃣" },
+      { en: "Twenty-four", fr: "Vingt-quatre", icon: "2️⃣4️⃣" },
+      { en: "Twenty-five", fr: "Vingt-cinq", icon: "2️⃣5️⃣" },
+      { en: "Twenty-six", fr: "Vingt-six", icon: "2️⃣6️⃣" },
+      { en: "Twenty-seven", fr: "Vingt-sept", icon: "2️⃣7️⃣" },
+      { en: "Twenty-eight", fr: "Vingt-huit", icon: "2️⃣8️⃣" },
+      { en: "Twenty-nine", fr: "Vingt-neuf", icon: "2️⃣9️⃣" },
+      { en: "Thirty", fr: "Trente", icon: "3️⃣0️⃣" },
+      { en: "Thirty-one", fr: "Trente-et-un", icon: "3️⃣1️⃣" },
+      { en: "Thirty-two", fr: "Trente-deux", icon: "3️⃣2️⃣" },
+      { en: "Thirty-three", fr: "Trente-trois", icon: "3️⃣3️⃣" },
+      { en: "Thirty-four", fr: "Trente-quatre", icon: "3️⃣4️⃣" },
+      { en: "Thirty-five", fr: "Trente-cinq", icon: "3️⃣5️⃣" },
+      { en: "Thirty-six", fr: "Trente-six", icon: "3️⃣6️⃣" },
+      { en: "Thirty-seven", fr: "Trente-sept", icon: "3️⃣7️⃣" },
+      { en: "Thirty-eight", fr: "Trente-huit", icon: "3️⃣8️⃣" },
+      { en: "Thirty-nine", fr: "Trente-neuf", icon: "3️⃣9️⃣" },
+      { en: "Forty", fr: "Quarante", icon: "4️⃣0️⃣" },
+      { en: "Forty-one", fr: "Quarante-et-un", icon: "4️⃣1️⃣" },
+      { en: "Forty-two", fr: "Quarante-deux", icon: "4️⃣2️⃣" },
+      { en: "Forty-three", fr: "Quarante-trois", icon: "4️⃣3️⃣" },
+      { en: "Forty-four", fr: "Quarante-quatre", icon: "4️⃣4️⃣" },
+      { en: "Forty-five", fr: "Quarante-cinq", icon: "4️⃣5️⃣" },
+      { en: "Forty-six", fr: "Quarante-six", icon: "4️⃣6️⃣" },
+      { en: "Forty-seven", fr: "Quarante-sept", icon: "4️⃣7️⃣" },
+      { en: "Forty-eight", fr: "Quarante-huit", icon: "4️⃣8️⃣" },
+      { en: "Forty-nine", fr: "Quarante-neuf", icon: "4️⃣9️⃣" },
+      { en: "Fifty", fr: "Cinquante", icon: "5️⃣0️⃣" },
+    ]
+  },
+  food: {
+    name: "Nourriture", emoji: "🍎",
+    words: [
+      { en: "Apple", fr: "Pomme", icon: "🍎" },
+      { en: "Banana", fr: "Banane", icon: "🍌" },
+      { en: "Bread", fr: "Pain", icon: "🍞" },
+      { en: "Cheese", fr: "Fromage", icon: "🧀" },
+      { en: "Milk", fr: "Lait", icon: "🥛" },
+      { en: "Egg", fr: "Œuf", icon: "🥚" },
+      { en: "Cake", fr: "Gâteau", icon: "🎂" },
+      { en: "Water", fr: "Eau", icon: "💧" },
+      { en: "Rice", fr: "Riz", icon: "🍚" },
+      { en: "Chicken", fr: "Poulet", icon: "🍗" },
+      { en: "Strawberry", fr: "Fraise", icon: "🍓" },
+      { en: "Orange", fr: "Orange", icon: "🍊" },
+      { en: "Tomato", fr: "Tomate", icon: "🍅" },
+      { en: "Carrot", fr: "Carotte", icon: "🥕" },
+      { en: "Corn", fr: "Maïs", icon: "🌽" },
+      { en: "Potato", fr: "Pomme de terre", icon: "🥔" },
+      { en: "Grape", fr: "Raisin", icon: "🍇" },
+      { en: "Watermelon", fr: "Pastèque", icon: "🍉" },
+      { en: "Pineapple", fr: "Ananas", icon: "🍍" },
+      { en: "Lemon", fr: "Citron", icon: "🍋" },
+      { en: "Cherry", fr: "Cerise", icon: "🍒" },
+      { en: "Peach", fr: "Pêche", icon: "🍑" },
+      { en: "Pear", fr: "Poire", icon: "🍐" },
+      { en: "Pizza", fr: "Pizza", icon: "🍕" },
+      { en: "Hamburger", fr: "Hamburger", icon: "🍔" },
+      { en: "Pasta", fr: "Pâtes", icon: "🍝" },
+      { en: "Soup", fr: "Soupe", icon: "🍲" },
+      { en: "Salad", fr: "Salade", icon: "🥗" },
+      { en: "Fish", fr: "Poisson", icon: "🐟" },
+      { en: "Butter", fr: "Beurre", icon: "🧈" },
+      { en: "Honey", fr: "Miel", icon: "🍯" },
+      { en: "Chocolate", fr: "Chocolat", icon: "🍫" },
+      { en: "Cookie", fr: "Biscuit", icon: "🍪" },
+      { en: "Ice cream", fr: "Glace", icon: "🍦" },
+      { en: "Candy", fr: "Bonbon", icon: "🍬" },
+      { en: "Juice", fr: "Jus", icon: "🧃" },
+    ]
+  },
+  body: {
+    name: "Corps", emoji: "🧍",
+    words: [
+      { en: "Head", fr: "Tête", icon: "😀" },
+      { en: "Eye", fr: "Œil", icon: "👁️" },
+      { en: "Nose", fr: "Nez", icon: "👃" },
+      { en: "Mouth", fr: "Bouche", icon: "👄" },
+      { en: "Ear", fr: "Oreille", icon: "👂" },
+      { en: "Hand", fr: "Main", icon: "✋" },
+      { en: "Foot", fr: "Pied", icon: "🦶" },
+      { en: "Heart", fr: "Cœur", icon: "❤️" },
+      { en: "Tooth", fr: "Dent", icon: "🦷" },
+      { en: "Hair", fr: "Cheveux", icon: "💇" },
+    ]
+  },
+  family: {
+    name: "Famille", emoji: "👨‍👩‍👧‍👦",
+    words: [
+      { en: "Mom", fr: "Maman", icon: "👩" },
+      { en: "Dad", fr: "Papa", icon: "👨" },
+      { en: "Brother", fr: "Frère", icon: "👦" },
+      { en: "Sister", fr: "Sœur", icon: "👧" },
+      { en: "Baby", fr: "Bébé", icon: "👶" },
+      { en: "Grandma", fr: "Grand-mère", icon: "👵" },
+      { en: "Grandpa", fr: "Grand-père", icon: "👴" },
+      { en: "Friend", fr: "Ami", icon: "🤝" },
+      { en: "Boy", fr: "Garçon", icon: "👦" },
+      { en: "Girl", fr: "Fille", icon: "👧" },
+    ]
+  },
+};
+
+let currentCategory = "animals";
+let currentMode = "flashcard";
+let currentCardIndex = 0;
+let totalStars = 0;
+let streak = 0;
+let quizIndex = 0;
+let quizScore = 0;
+let quizQuestions = [];
+let quizAnswered = false;
+
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("learn-english-progress"));
+    if (saved) {
+      totalStars = saved.stars || 0;
+      streak = saved.streak || 0;
+    }
+  } catch(e) {}
+  updateScoreDisplay();
+}
+
+function saveProgress() {
+  localStorage.setItem("learn-english-progress", JSON.stringify({ stars: totalStars, streak }));
+}
+
+function updateScoreDisplay() {
+  document.getElementById("star-count").textContent = totalStars;
+  document.getElementById("streak-count").textContent = streak;
+}
+
+function speak(text) {
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "en-US";
+  utter.rate = 0.8;
+  utter.pitch = 1.1;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utter);
+}
+
+function buildCategories() {
+  const container = document.getElementById("categories");
+  container.innerHTML = "";
+  for (const [key, cat] of Object.entries(DATA)) {
+    const btn = document.createElement("button");
+    btn.className = "cat-btn" + (key === currentCategory ? " active" : "");
+    btn.innerHTML = `<span class="emoji">${cat.emoji}</span><span class="label">${cat.name}</span>`;
+    btn.onclick = () => { currentCategory = key; currentCardIndex = 0; buildCategories(); render(); };
+    container.appendChild(btn);
+  }
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll(".mode-tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".mode-tab").forEach(t => {
+    if ((mode === "flashcard" && t.textContent.includes("Flashcard")) ||
+        (mode === "quiz" && t.textContent.includes("Quiz"))) {
+      t.classList.add("active");
+    }
+  });
+  render();
+}
+
+function render() {
+  const flashView = document.getElementById("flashcard-view");
+  const quizView = document.getElementById("quiz-view");
+  if (currentMode === "flashcard") {
+    flashView.classList.remove("hidden");
+    quizView.classList.add("hidden");
+    renderFlashcard();
+  } else {
+    flashView.classList.add("hidden");
+    quizView.classList.remove("hidden");
+    startQuiz();
+  }
+}
+
+function renderFlashcard() {
+  const words = DATA[currentCategory].words;
+  const word = words[currentCardIndex];
+  const container = document.getElementById("flashcard-view");
+  container.innerHTML = `
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="flashcard-emoji">${word.icon}</div>
+          <div class="flashcard-word">${word.en}</div>
+          <div class="flashcard-hint">Clique pour voir la traduction !</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="flashcard-emoji">${word.icon}</div>
+          <div class="flashcard-word">${word.en}</div>
+          <div class="flashcard-translation">${word.fr}</div>
+        </div>
+      </div>
+    </div>
+    <div class="flashcard-nav">
+      <button class="nav-btn" onclick="prevCard()">◀</button>
+      <button class="speak-btn" onclick="event.stopPropagation(); speak('${word.en}')">🔊</button>
+      <button class="nav-btn" onclick="nextCard()">▶</button>
+    </div>
+    <div class="card-counter">${currentCardIndex + 1} / ${words.length}</div>
+  `;
+}
+
+function flipCard() {
+  document.getElementById("flashcard").classList.toggle("flipped");
+}
+
+function nextCard() {
+  const words = DATA[currentCategory].words;
+  currentCardIndex = (currentCardIndex + 1) % words.length;
+  renderFlashcard();
+}
+
+function prevCard() {
+  const words = DATA[currentCategory].words;
+  currentCardIndex = (currentCardIndex - 1 + words.length) % words.length;
+  renderFlashcard();
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  const words = DATA[currentCategory].words;
+  quizQuestions = shuffle(words).slice(0, Math.min(8, words.length));
+  quizIndex = 0;
+  quizScore = 0;
+  quizAnswered = false;
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const container = document.getElementById("quiz-view");
+  if (quizIndex >= quizQuestions.length) {
+    renderQuizResult();
+    return;
+  }
+  const question = quizQuestions[quizIndex];
+  const allWords = DATA[currentCategory].words;
+  const wrongChoices = shuffle(allWords.filter(w => w.en !== question.en)).slice(0, 2);
+  const options = shuffle([question, ...wrongChoices]);
+
+  const progress = ((quizIndex) / quizQuestions.length) * 100;
+
+  container.innerHTML = `
+    <div class="quiz-progress"><div class="quiz-progress-bar" style="width:${progress}%"></div></div>
+    <div class="quiz-question">
+      <div class="question-text">Comment dit-on en anglais :</div>
+      <div class="question-word">${question.fr} ${question.icon}</div>
+    </div>
+    <div class="quiz-options">
+      ${options.map((opt, i) => `
+        <button class="quiz-option" data-answer="${opt.en}" onclick="checkAnswer(this, '${opt.en}', '${question.en}')">
+          <span class="opt-emoji">${opt.icon}</span>
+          ${opt.en}
+        </button>
+      `).join("")}
+    </div>
+  `;
+}
+
+function checkAnswer(btn, selected, correct) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+
+  const buttons = document.querySelectorAll(".quiz-option");
+  buttons.forEach(b => {
+    if (b.dataset.answer === correct) b.classList.add("correct");
+    else if (b === btn && selected !== correct) b.classList.add("wrong");
+  });
+
+  if (selected === correct) {
+    quizScore++;
+    totalStars++;
+    streak++;
+    updateScoreDisplay();
+    saveProgress();
+    spawnStarBurst(btn);
+    speak(correct);
+  } else {
+    streak = 0;
+    updateScoreDisplay();
+    saveProgress();
+    speak(correct);
+  }
+
+  setTimeout(() => {
+    quizIndex++;
+    quizAnswered = false;
+    renderQuizQuestion();
+  }, 1200);
+}
+
+function renderQuizResult() {
+  const container = document.getElementById("quiz-view");
+  const total = quizQuestions.length;
+  const pct = Math.round((quizScore / total) * 100);
+  let emoji, text;
+  if (pct === 100) { emoji = "🏆"; text = "Parfait ! Tu es un champion !"; }
+  else if (pct >= 70) { emoji = "🌟"; text = "Très bien ! Continue comme ça !"; }
+  else if (pct >= 50) { emoji = "💪"; text = "Pas mal ! Tu peux faire encore mieux !"; }
+  else { emoji = "🤗"; text = "Continue à t'entraîner, tu vas y arriver !"; }
+
+  container.innerHTML = `
+    <div class="quiz-result">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-text">${text}</div>
+      <div class="result-score">${quizScore} / ${total} bonnes réponses</div>
+      <button class="retry-btn" onclick="startQuiz()">🔄 Rejouer</button>
+    </div>
+  `;
+
+  if (pct >= 70) launchConfetti();
+}
+
+function spawnStarBurst(el) {
+  const rect = el.getBoundingClientRect();
+  for (let i = 0; i < 5; i++) {
+    const star = document.createElement("div");
+    star.className = "star-burst";
+    star.textContent = "⭐";
+    star.style.left = (rect.left + rect.width / 2 + (Math.random() - 0.5) * 60) + "px";
+    star.style.top = (rect.top + rect.height / 2 + (Math.random() - 0.5) * 60) + "px";
+    document.body.appendChild(star);
+    setTimeout(() => star.remove(), 800);
+  }
+}
+
+function launchConfetti() {
+  const emojis = ["🎉", "🌟", "⭐", "🎊", "✨", "🏆"];
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => {
+      const el = document.createElement("div");
+      el.className = "confetti";
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.animationDuration = (1.5 + Math.random() * 2) + "s";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 80);
+  }
+}
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+
+loadProgress();
+buildCategories();
+render();
+</script>
+</body>
+</html>
