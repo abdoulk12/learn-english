@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
+<script src="https://cdn.jsdelivr.net/npm/@twemoji/api@latest/dist/twemoji.min.js" crossorigin="anonymous"></script>
 <title>Apprends l'anglais !</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -377,6 +378,9 @@ body {
   .quiz-options { grid-template-columns: 1fr; }
 }
 
+img.emoji { height: 1em; width: 1em; margin: 0 .05em 0 .1em; vertical-align: -0.1em; }
+.flashcard-emoji img.emoji { height: 1.2em; width: 1.2em; }
+.opt-emoji img.emoji { height: 1.2em; width: 1.2em; }
 .hidden { display: none !important; }
 </style>
 </head>
@@ -780,6 +784,7 @@ function renderFlashcard() {
     </div>
     <div class="card-counter">${currentCardIndex + 1} / ${words.length}</div>
   `;
+  parseEmoji();
 }
 
 function flipCard() {
@@ -844,6 +849,7 @@ function renderQuizQuestion() {
       `).join("")}
     </div>
   `;
+  parseEmoji();
 }
 
 function checkAnswer(btn, selected, correct) {
@@ -928,6 +934,10 @@ function launchConfetti() {
   }
 }
 
+function parseEmoji() {
+  if (typeof twemoji !== "undefined") twemoji.parse(document.body, { folder: "svg", ext: ".svg" });
+}
+
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");
 }
@@ -935,6 +945,7 @@ if ("serviceWorker" in navigator) {
 loadProgress();
 buildCategories();
 render();
+parseEmoji();
 </script>
 </body>
 </html>
